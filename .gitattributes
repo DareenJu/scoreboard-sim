@@ -1,0 +1,10 @@
+# Normalise source files; keep course I/O text files byte-exact (CRLF, as provided)
+* text=auto
+*.c text
+*.h text
+*.md text
+examples/** -text
+tests/**/*.txt -text
+*.sln text eol=crlf
+*.vcxproj text eol=crlf
+*.bat text eol=crlf
