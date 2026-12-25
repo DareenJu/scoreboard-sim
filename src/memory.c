@@ -5,12 +5,15 @@
 #include <ctype.h>
 #include "memory.h"
 
+/* Clears the memory and sets the initial register values F[i] = i. */
 void state_init(MachineState *st)
 {
     memset(st->mem, 0, sizeof st->mem);
     for (int i = 0; i < NUM_REGS; i++) st->regs[i] = (float)i;
 }
 
+/* Loads memin.txt (one 8-digit hex word per line, starting at address 0). Words missing at the
+ * end of the file stay 0. Returns 0, or -1 if the file cannot be read. */
 int memin_load(const char *path, MachineState *st)
 {
     FILE *f = fopen(path, "r");
@@ -27,6 +30,7 @@ int memin_load(const char *path, MachineState *st)
     return 0;
 }
 
+/* Writes the final memory image in the memin.txt format. Returns 0, or -1 on error. */
 int memout_write(const char *path, const MachineState *st)
 {
     FILE *f = fopen(path, "w");
@@ -39,6 +43,7 @@ int memout_write(const char *path, const MachineState *st)
     return 0;
 }
 
+/* Writes the 16 registers as decimal numbers, F0 first. Returns 0, or -1 on error. */
 int regout_write(const char *path, const MachineState *st)
 {
     FILE *f = fopen(path, "w");

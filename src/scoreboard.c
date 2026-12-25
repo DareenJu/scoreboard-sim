@@ -22,8 +22,10 @@
 
 #define MAX_CYCLES 20000000
 
+/* Stage of a busy unit: waiting to read its operands, or executing / waiting to write. */
 typedef enum { ST_ISSUED = 0, ST_EXEC } UnitStage;
 
+/* One row of the functional unit status table. */
 typedef struct {
     int busy;
     FuType type;
@@ -31,7 +33,7 @@ typedef struct {
     int op;
     int fi, fj, fk;      /* register numbers, -1 = unused */
     int qj, qk;          /* producing unit index, -1 = none */
-    int rj, rk;          /* operand ready and not yet read */
+    int rj, rk;          /* operand ready (or unused) and not yet read */
     UnitStage stage;
     int end_cycle;       /* last execute cycle (valid in ST_EXEC) */
     long seq;            /* issue order */
@@ -41,8 +43,11 @@ typedef struct {
     uint32_t store_bits; /* ST data, captured at RO */
 } Unit;
 
+/* One instruction queue entry; fetch_cycle prevents issue in the cycle of the fetch. */
 typedef struct { uint32_t word; int pc; int fetch_cycle; } IqEntry;
 
+/* Complete simulator state. The instruction queue is a ring buffer: iq_head is the oldest
+ * entry and iq_count the number of entries. */
 struct Simulator {
     const Config *cfg;
     MachineState *st;
@@ -60,12 +65,15 @@ struct Simulator {
     Trace trace;
 };
 
+/* Formats register r as "F<r>", or "-" when the field is unused (r < 0). */
 static const char *reg_name(char *buf, int r)
 {
     if (r < 0) strcpy(buf, "-"); else sprintf(buf, "F%d", r);
     return buf;
 }
 
+/* Allocates the simulator and builds the unit table from cfg: units of the same type are
+ * adjacent and numbered from 0. Returns NULL if out of memory. */
 Simulator *sim_create(const Config *cfg, MachineState *st)
 {
     Simulator *s = calloc(1, sizeof *s);
@@ -88,6 +96,7 @@ Simulator *sim_create(const Config *cfg, MachineState *st)
     return s;
 }
 
+/* Maps an opcode to the unit type that executes it. HALT is handled before this call. */
 static FuType op_to_type(int op)
 {
     switch (op) {
@@ -108,14 +117,17 @@ static int ieq(const char *a, const char *b)
     return *a == *b;
 }
 
+/* True for units that access memory (LD and ST). */
 static int is_mem(const Unit *x) { return x->type == FU_LD || x->type == FU_ST; }
 
+/* True while at least one instruction is still in a unit. */
 static int any_busy(const Simulator *s)
 {
     for (int i = 0; i < s->nunits; i++) if (s->u[i].busy) return 1;
     return 0;
 }
 
+/* Records a traceunit line for this cycle if the unit named by trace_unit is busy. */
 static void snapshot_trace_unit(Simulator *s)
 {
     for (int i = 0; i < s->nunits; i++) {
@@ -162,6 +174,7 @@ static int mem_blocked(const Simulator *s, int xi)
     return 0;
 }
 
+/* Single-precision result of an arithmetic instruction. */
 static float compute(int op, float a, float b)
 {
     switch (op) {
@@ -172,9 +185,12 @@ static float compute(int op, float a, float b)
     }
 }
 
+/* Reinterpret the 32 bits of a float as a memory word, and back (no numeric conversion). */
 static uint32_t f2u(float f) { uint32_t u; memcpy(&u, &f, 4); return u; }
 static float    u2f(uint32_t u) { float f; memcpy(&f, &u, 4); return f; }
 
+/* Simulates one clock cycle: trace the state, decide what every stage does from the
+ * start-of-cycle state, then apply the decisions. Return value: see scoreboard.h. */
 int sim_step(Simulator *s)
 {
     if (s->failed) return 0;
@@ -255,8 +271,9 @@ int sim_step(Simulator *s)
                 if (x->fj >= 0 && s->u[k].fi == x->fj) x->qj = k;
                 if (x->fk >= 0 && s->u[k].fi == x->fk) x->qk = k;
             }
-            x->rj = (x->fj >= 0 && x->qj < 0);
-            x->rk = (x->fk >= 0 && x->qk < 0);
+            /* an unused operand waits for nobody, so its flag is Yes until Read Operands */
+            x->rj = (x->qj < 0);
+            x->rk = (x->qk < 0);
             x->stage = ST_ISSUED;
             x->seq = s->next_seq++;
             x->addr = (int)INST_IMM(iw);
@@ -322,9 +339,11 @@ int sim_step(Simulator *s)
     return !(drained_front && !any_busy(s));
 }
 
+/* Access to the collected trace and to the error flag. */
 const Trace *sim_trace(const Simulator *s) { return &s->trace; }
 int sim_failed(const Simulator *s) { return s->failed; }
 
+/* Frees everything allocated by sim_create; NULL is allowed. */
 void sim_destroy(Simulator *s)
 {
     if (!s) return;

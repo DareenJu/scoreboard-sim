@@ -5,12 +5,14 @@
 #include <ctype.h>
 #include "config.h"
 
+/* Returns the name prefix of a unit type, e.g. FU_MUL -> "MUL". */
 const char *fu_type_name(FuType t)
 {
     static const char *names[FU_TYPE_COUNT] = { "ADD", "SUB", "MUL", "DIV", "LD", "ST" };
     return names[t];
 }
 
+/* Strips leading and trailing white space in place; returns the first kept character. */
 static char *trim(char *s)
 {
     while (*s && isspace((unsigned char)*s)) s++;
@@ -19,8 +21,11 @@ static char *trim(char *s)
     return s;
 }
 
+/* Converts a string to lower case in place, so cfg keys are case-insensitive. */
 static void lower(char *s) { for (; *s; s++) *s = (char)tolower((unsigned char)*s); }
 
+/* Reads the "name = value" lines of cfg.txt into cfg. Parameters that do not appear keep the
+ * default of 1 unit / 1 cycle; unknown names are ignored. Returns 0, or -1 if unreadable. */
 int config_load(const char *path, Config *cfg)
 {
     FILE *f = fopen(path, "r");
