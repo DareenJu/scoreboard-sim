@@ -8,3 +8,6 @@ tests/**/*.txt -text
 *.sln text eol=crlf
 *.vcxproj text eol=crlf
 *.bat text eol=crlf
+*.sh text eol=lf
+Makefile text eol=lf
+*.pdf binary

@@ -66,9 +66,9 @@ struct Simulator {
 };
 
 /* Formats register r as "F<r>", or "-" when the field is unused (r < 0). */
-static const char *reg_name(char *buf, int r)
+static const char *reg_name(char *buf, size_t size, int r)
 {
-    if (r < 0) strcpy(buf, "-"); else sprintf(buf, "F%d", r);
+    if (r < 0) snprintf(buf, size, "-"); else snprintf(buf, size, "F%d", r);
     return buf;
 }
 
@@ -90,7 +90,7 @@ Simulator *sim_create(const Config *cfg, MachineState *st)
     for (int t = 0; t < FU_TYPE_COUNT; t++)
         for (int i = 0; i < cfg->nr_units[t]; i++, k++) {
             s->u[k].type = (FuType)t;
-            sprintf(s->u[k].name, "%s%d", fu_type_name((FuType)t), i);
+            snprintf(s->u[k].name, sizeof s->u[k].name, "%s%d", fu_type_name((FuType)t), i);
         }
     trace_init(&s->trace);
     return s;
@@ -137,7 +137,9 @@ static void snapshot_trace_unit(Simulator *s)
         memset(&r, 0, sizeof r);
         r.cycle = s->cycle;
         strcpy(r.unit, x->name);
-        reg_name(r.fi, x->fi); reg_name(r.fj, x->fj); reg_name(r.fk, x->fk);
+        reg_name(r.fi, sizeof r.fi, x->fi);
+        reg_name(r.fj, sizeof r.fj, x->fj);
+        reg_name(r.fk, sizeof r.fk, x->fk);
         strcpy(r.qj, x->qj < 0 ? "-" : s->u[x->qj].name);
         strcpy(r.qk, x->qk < 0 ? "-" : s->u[x->qk].name);
         r.rj = x->rj; r.rk = x->rk;
