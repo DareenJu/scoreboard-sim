@@ -14,7 +14,7 @@ for /d %%D in (examples\* tests\*) do (
     "%SIM%" "%%D\cfg.txt" "%%D\memin.txt" "!O!\memout.txt" "!O!\regout.txt" "!O!\traceinst.txt" "!O!\traceunit.txt"
     for %%F in (memout regout traceinst traceunit) do (
       fc /w "%%D\%%F.txt" "!O!\%%F.txt" >nul 2>&1
-      if errorlevel 1 ( echo FAIL %%D %%F.txt & set FAIL=1 ) else ( echo  ok  %%D %%F.txt )
+      if errorlevel 1 ( echo FAIL %%D %%F.txt & set "FAIL=1" ) else ( echo  ok  %%D %%F.txt )
     )
   )
 )

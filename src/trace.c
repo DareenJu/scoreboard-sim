@@ -4,8 +4,10 @@
 #include <string.h>
 #include "trace.h"
 
+/* Starts with two empty record arrays; they are allocated on first use. */
 void trace_init(Trace *t) { memset(t, 0, sizeof *t); }
 
+/* Releases both record arrays and leaves the trace empty. */
 void trace_free(Trace *t)
 {
     free(t->insts);
@@ -13,6 +15,8 @@ void trace_free(Trace *t)
     memset(t, 0, sizeof *t);
 }
 
+/* Appends the record of a newly issued instruction, doubling the array when it is full. The
+ * other cycle fields are filled in later through the returned index. */
 int trace_inst_add(Trace *t, uint32_t inst, int pc, const char *unit, int issue)
 {
     if (t->ninst == t->capinst) {
@@ -29,6 +33,7 @@ int trace_inst_add(Trace *t, uint32_t inst, int pc, const char *unit, int issue)
     return t->ninst++;
 }
 
+/* Appends one traceunit line (a copy of u), doubling the array when it is full. */
 void trace_unit_add(Trace *t, const UnitRec *u)
 {
     if (t->nunit == t->capunit) {
@@ -39,6 +44,7 @@ void trace_unit_add(Trace *t, const UnitRec *u)
     t->units[t->nunit++] = *u;
 }
 
+/* Writes traceinst.txt, one line per instruction in issue order. Returns 0, or -1 on error. */
 int trace_write_inst(const char *path, const Trace *t)
 {
     FILE *f = fopen(path, "w");
@@ -52,6 +58,7 @@ int trace_write_inst(const char *path, const Trace *t)
     return 0;
 }
 
+/* Writes traceunit.txt, one line per busy cycle of trace_unit. Returns 0, or -1 on error. */
 int trace_write_unit(const char *path, const Trace *t)
 {
     FILE *f = fopen(path, "w");

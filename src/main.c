@@ -5,6 +5,8 @@
 #include "scoreboard.h"
 #include "trace.h"
 
+/* Loads the inputs, runs the clock until the program ends and writes the four output files.
+ * Exit code: 0 on success, 1 on a usage, file or simulation error. */
 int main(int argc, char *argv[])
 {
     if (argc != 7) {
