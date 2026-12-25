@@ -3,6 +3,7 @@
 #include "config.h"
 #include "memory.h"
 #include "scoreboard.h"
+#include "trace.h"
 
 int main(int argc, char *argv[])
 {
@@ -21,9 +22,11 @@ int main(int argc, char *argv[])
     if (!sim) return 1;
     while (sim_step(sim)) { }
 
-    memout_write(argv[3], &st);
-    regout_write(argv[4], &st);
-    /* TODO: write traceinst (argv[5]) and traceunit (argv[6]) */
+    int rc = sim_failed(sim) ? 1 : 0;
+    if (memout_write(argv[3], &st) != 0) rc = 1;
+    if (regout_write(argv[4], &st) != 0) rc = 1;
+    if (trace_write_inst(argv[5], sim_trace(sim)) != 0) rc = 1;
+    if (trace_write_unit(argv[6], sim_trace(sim)) != 0) rc = 1;
     sim_destroy(sim);
-    return 0;
+    return rc;
 }

@@ -13,7 +13,7 @@ typedef struct {
 
 void state_init(MachineState *st);
 int  memin_load(const char *path, MachineState *st);     /* missing tail lines = 0 */
-int  memout_write(const char *path, const MachineState *st);
+int  memout_write(const char *path, const MachineState *st);   /* up to the last non-zero word */
 int  regout_write(const char *path, const MachineState *st);
 
 #endif

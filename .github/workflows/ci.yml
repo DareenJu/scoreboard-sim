@@ -1,0 +1,19 @@
+name: build-and-test
+on: [push, pull_request]
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: make test
+  windows-msvc:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Build the Visual Studio solution
+        shell: cmd
+        run: msbuild sim.sln /p:Configuration=Debug /p:Platform=x64 /nologo /v:m
+      - name: Run tests
+        shell: cmd
+        run: run_tests.bat
