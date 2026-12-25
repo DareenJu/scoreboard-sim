@@ -6,6 +6,14 @@ A cycle-accurate simulator of a floating-point CPU with a **scoreboard**
 (non-pipelined FUs, configurable counts and delays, 16 FP registers, 4096-word memory).
 Written in C, built with Visual Studio Community 2026 into `sim.exe`.
 
+## Build and test
+
+- Windows (official): Visual Studio solution, see "Setting up the Visual Studio solution" below; then `run_tests.bat`.
+- Linux/macOS: `make test`.
+- GitHub Actions (`.github/workflows/ci.yml`) builds with gcc and with MSVC and runs every example and test on each push.
+
+Details, cycle model and test descriptions: `docs/documentation.md`.
+
 ## Run
 
 ```
@@ -27,17 +35,18 @@ Inputs: `cfg.txt`, `memin.txt`. Outputs: `memout.txt`, `regout.txt`, `traceinst.
 | `examples/example_081126/` | Course-provided sample input/output (reference) |
 | `tests/test1..3/` | Our 3 required test folders (inputs + outputs) |
 | `docs/` | External documentation (required for submission) |
-| `run_tests.bat` | Runs `sim.exe` on every example/test and compares outputs |
+| `run_tests.bat` / `run_tests.sh` | Run the simulator on every example/test and compare outputs (`make test` on Linux) |
+| `tools/mktests.py` | Generates the inputs of tests 1-3 |
 
 ## Who does what
 
 | Module | Owner | Status |
 |---|---|---|
-| config + memory + regout | | |
-| scoreboard core (issue / RO / exec / WB) | | |
-| fetch + instruction queue | | |
-| traces | | |
-| tests + docs | both | |
+| config + memory + regout | | done |
+| scoreboard core (issue / RO / exec / WB) | | done |
+| fetch + instruction queue | | done |
+| traces | | done |
+| tests + docs | both | done (see `docs/documentation.md`, review the assumptions in section 6) |
 
 ## Key rules from the spec (easy to miss)
 
@@ -58,11 +67,10 @@ Inputs: `cfg.txt`, `memin.txt`. Outputs: `memout.txt`, `regout.txt`, `traceinst.
 3. Small commits, clear messages. `git push`. Open a PR or tell your partner.
 4. Before pushing: build in VS and run `run_tests.bat`. Don't push code that doesn't build.
 
-## Setting up the Visual Studio solution (one time, one of us)
+## Visual Studio solution
 
-1. VS 2026: *Create a new project* → **Empty Project (C++)** → name `sim`, location = this repo folder.
-2. Add the files in `src/` (*Add → Existing Item*). They are `.c`, so they compile as C.
-3. Project Properties → Advanced → Target name `sim`. Add `_CRT_SECURE_NO_WARNINGS` under C/C++ → Preprocessor.
-4. Build → commit the `.sln` and `.vcxproj` (the `.gitignore` already skips build output and `.vs/`).
+`sim.sln` / `sim.vcxproj` are in the repo root (C, x64, target name `sim`, `_CRT_SECURE_NO_WARNINGS`
+set). Open `sim.sln` in Visual Studio 2026, press *Build Solution*, then run `run_tests.bat`
+(default path `x64\Debug\sim.exe`). If VS asks to retarget the platform toolset, accept.
 
 Submission deadline: see Moodle (syllabus says submission week of early January).

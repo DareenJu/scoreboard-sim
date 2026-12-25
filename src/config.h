@@ -10,7 +10,11 @@ typedef struct {
     char trace_unit[16];         /* e.g. "ADD0"                     */
 } Config;
 
-/* Returns 0 on success. */
+/* Prefix used in unit names and cfg keys: "ADD", "SUB", "MUL", "DIV", "LD", "ST".
+ * Unit k of a type is called <PREFIX><k>, e.g. "ADD0", "LD1". */
+const char *fu_type_name(FuType t);
+
+/* Returns 0 on success, -1 if the file cannot be read. */
 int config_load(const char *path, Config *cfg);
 
 #endif

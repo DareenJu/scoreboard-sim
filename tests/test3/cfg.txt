@@ -1,0 +1,13 @@
+add_nr_units = 1
+sub_nr_units = 1
+mul_nr_units = 1
+div_nr_units = 1
+ld_nr_units = 2
+st_nr_units = 2
+add_delay = 5
+sub_delay = 2
+mul_delay = 2
+div_delay = 2
+ld_delay = 4
+st_delay = 4
+trace_unit = ST0
