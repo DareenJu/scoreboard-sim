@@ -6,6 +6,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: make test
+      - run: python3 tools/check_random.py ./sim 2000
   windows-msvc:
     runs-on: windows-latest
     steps:

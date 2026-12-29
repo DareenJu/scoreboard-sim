@@ -20,8 +20,6 @@
 #include "scoreboard.h"
 #include "isa.h"
 
-#define MAX_CYCLES 20000000
-
 /* Stage of a busy unit: waiting to read its operands, or executing / waiting to write. */
 typedef enum { ST_ISSUED = 0, ST_EXEC } UnitStage;
 
@@ -61,6 +59,7 @@ struct Simulator {
     int fetch_stopped;               /* HALT fetched or pc ran off memory */
     int halted;                      /* HALT issued: no more issue */
     long next_seq;
+    long long max_cycles;            /* upper bound on the run length, see sim_create */
     int failed;
     Trace trace;
 };
@@ -92,6 +91,12 @@ Simulator *sim_create(const Config *cfg, MachineState *st)
             s->u[k].type = (FuType)t;
             snprintf(s->u[k].name, sizeof s->u[k].name, "%s%d", fu_type_name((FuType)t), i);
         }
+    /* Safety stop. Even if no two instructions overlap, each one takes at most delay + 3 cycles
+     * (issue, execute, write result, stall), so a longer run can only be a simulator bug. */
+    int max_delay = 1;
+    for (int t = 0; t < FU_TYPE_COUNT; t++)
+        if (cfg->delay[t] > max_delay) max_delay = cfg->delay[t];
+    s->max_cycles = (long long)(MEM_SIZE + 1) * ((long long)max_delay + 3);
     trace_init(&s->trace);
     return s;
 }
@@ -196,8 +201,8 @@ static float    u2f(uint32_t u) { float f; memcpy(&f, &u, 4); return f; }
 int sim_step(Simulator *s)
 {
     if (s->failed) return 0;
-    if (s->cycle > MAX_CYCLES) {
-        fprintf(stderr, "simulation exceeded %d cycles (deadlock?)\n", MAX_CYCLES);
+    if (s->cycle > s->max_cycles) {
+        fprintf(stderr, "simulation exceeded %lld cycles (deadlock?)\n", s->max_cycles);
         s->failed = 1;
         return 0;
     }

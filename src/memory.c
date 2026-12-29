@@ -5,6 +5,12 @@
 #include <ctype.h>
 #include "memory.h"
 
+/* Moves past a UTF-8 byte order mark (EF BB BF) if there is one, otherwise back to the start. */
+void skip_bom(FILE *f)
+{
+    if (fgetc(f) != 0xEF || fgetc(f) != 0xBB || fgetc(f) != 0xBF) rewind(f);
+}
+
 /* Clears the memory and sets the initial register values F[i] = i. */
 void state_init(MachineState *st)
 {
@@ -18,6 +24,7 @@ int memin_load(const char *path, MachineState *st)
 {
     FILE *f = fopen(path, "r");
     if (!f) { fprintf(stderr, "cannot open %s\n", path); return -1; }
+    skip_bom(f);
     char line[128];
     int n = 0;
     while (n < MEM_SIZE && fgets(line, sizeof line, f)) {

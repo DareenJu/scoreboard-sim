@@ -15,7 +15,7 @@ typedef struct {
 typedef struct {
     int cycle;
     char unit[16];
-    char fi[8], fj[8], fk[8];   /* "F5" or "-" */
+    char fi[12], fj[12], fk[12];   /* "F5" or "-" */
     char qj[16], qk[16];        /* unit name or "-" */
     int rj, rk;                 /* 1 = Yes, 0 = No */
 } UnitRec;

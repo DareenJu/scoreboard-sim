@@ -4,6 +4,7 @@
 #include <string.h>
 #include <ctype.h>
 #include "config.h"
+#include "memory.h"
 
 /* Returns the name prefix of a unit type, e.g. FU_MUL -> "MUL". */
 const char *fu_type_name(FuType t)
@@ -31,6 +32,7 @@ int config_load(const char *path, Config *cfg)
     FILE *f = fopen(path, "r");
     if (!f) { fprintf(stderr, "cannot open %s\n", path); return -1; }
 
+    skip_bom(f);
     memset(cfg, 0, sizeof *cfg);
     for (int t = 0; t < FU_TYPE_COUNT; t++) { cfg->nr_units[t] = 1; cfg->delay[t] = 1; }
 
