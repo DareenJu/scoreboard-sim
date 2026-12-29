@@ -36,6 +36,8 @@ Inputs: `cfg.txt`, `memin.txt`. Outputs: `memout.txt`, `regout.txt`, `traceinst.
 | `tests/test1..3/` | Our 3 required test folders (inputs + outputs) |
 | `docs/` | External documentation (required for submission) |
 | `run_tests.bat` / `run_tests.sh` | Run the simulator on every example/test and compare outputs (`make test` on Linux) |
+| `examples/lecture_run/` | The 5-instruction run from the lecture slides, expected values typed from the slides |
+| `tools/check_random.py` | Compares sim with a second model on random programs |
 | `tools/mktests.py` | Generates the inputs of tests 1-3 |
 
 ## Who does what
