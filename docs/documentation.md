@@ -89,7 +89,3 @@ that divide by zero or reach inf/nan are skipped.
 4. LD/ST ordering rule of section 4: LD after ST is confirmed by the lecturer; ST after LD and
    ST after ST follow the same rule.
 5. Unknown opcodes (> 6) act like HALT; a delay below 1 is treated as 1.
-
-## 7. Use of AI tools
-
-The code, the tests and this documentation were written with the help of Claude (Anthropic).
